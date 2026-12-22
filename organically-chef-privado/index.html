@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organically · Chef privado</title>
+  <meta name="claude:search" content="Landing de un servicio de chef privado de lujo con cocina orgánica: con dos caminos desde la portada: para tu casa (paquetes de cena íntima, celebración, evento grande y fin de semana en finca) y para hoteles, que contratan al chef y piden cotización. Presenta al chef, sus menús de parrilla, degustación y vegetariano, clases de cocina, una propuesta para hoteles con muestra de café regional, cómo funciona la reserva y un calendario donde se elige el día y la franja (desayuno, almuerzo o cena) y se ve cuáles están libres, preguntas frecuentes, un botón flotante de WhatsApp, ocupadas o pendientes de confirmar, con un formulario que arma la reserva por WhatsApp. Tiene fotos del chef cocinando, flambeando y sirviendo, y una galería. Diseño verde oscuro y dorado con letra serif, al estilo de una carta de restaurante.">
+  <meta name="description" content="Organically, chef privado: cenas en casa, huéspedes de hotel y eventos con cocina orgánica. Mira las fechas libres y reserva por WhatsApp.">
+  <link rel="icon" href="img/monograma.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="top">
+    <div class="env">
+      <a href="#inicio" class="marca" aria-label="Organically, chef privado, inicio">
+        <img src="img/monograma.png" alt="">
+        <span><b>Organically</b><small>Chef privado</small></span>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#casa">Para tu casa</a>
+        <a href="#hoteles">Para hoteles</a>
+        <a href="#chef">El chef</a>
+        <a href="#menu">Menús</a>
+        <a href="#galeria">Galería</a>
+        <a href="#disponibilidad">Fechas</a>
+        <a href="#reservar" class="cta">Reservar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="env hero-grid">
+        <div class="hero-txt">
+          <img class="hero-logo" src="img/logo.png" alt="Organically, chef privado">
+          <h1>Chef privado para tu casa y para tu hotel</h1>
+          <p>Cocina orgánica de temporada, preparada y servida donde estés.</p>
+          <p class="hero-zona" id="hero-zona" hidden></p>
+          <div class="caminos">
+            <a href="#casa" class="camino">
+              <b>Para tu casa</b>
+              <span>Cena íntima, celebración, evento grande o fin de semana en finca. Mira las fechas libres y reserva.</span>
+              <i aria-hidden="true">→</i>
+            </a>
+            <a href="#hoteles" class="camino">
+              <b>Para hoteles</b>
+              <span>Una experiencia de chef privado para tus huéspedes, con café de la región. Pide una cotización.</span>
+              <i aria-hidden="true">→</i>
+            </a>
+          </div>
+        </div>
+        <figure class="hero-foto"><img id="foto-portada" src="img/fotos/chef-con-ceviches.jpg" alt="El chef con dos platos de ceviche recién servidos"></figure>
+      </div>
+    </section>
+
+    <section class="chef-sec" id="chef">
+      <div class="env chef-grid">
+        <figure class="chef-foto"><img id="chef-foto" src="img/fotos/chef-con-plato.jpg" alt="Jorge Jaramillo presenta un plato" loading="lazy"></figure>
+        <div>
+          <h2>El chef</h2>
+          <p class="chef-txt" id="chef-txt"></p>
+          <p class="chef-firma" id="chef-nombre"></p>
+          <h3 class="chef-serv-tit">Servicios</h3>
+          <ul class="chef-serv" id="chef-servicios"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="claro" id="casa">
+      <div class="env">
+        <h2>Para tu casa</h2>
+        <p>El chef llega a tu casa, cocina para ti y tus invitados, y deja la cocina limpia. Elige un paquete, mira las <a href="#disponibilidad">fechas libres</a> y reserva por WhatsApp.</p>
+        <div class="servicios" id="lista-servicios"></div>
+        <p class="muestra">Número de personas de referencia para cada paquete.</p>
+      </div>
+    </section>
+
+    <section class="carta" id="menu">
+      <div class="env">
+        <div class="carta-hoja">
+          <img src="img/monograma.png" alt="" class="carta-sello">
+          <h2>Nuestros menús</h2>
+          <p class="carta-intro">Elige una carta y una opción. También armamos un menú personalizado contigo.</p>
+          <div class="pestanas" role="tablist" aria-label="Menús" id="menu-tabs"></div>
+          <div id="menu-panel" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="galeria-sec" id="galeria">
+      <div class="env">
+        <h2>El chef en acción</h2>
+        <div class="galeria" id="lista-galeria"></div>
+      </div>
+    </section>
+
+    <section class="testimonios-sec" id="testimonios">
+      <div class="env">
+        <h2>Lo que dicen nuestros clientes</h2>
+        <p class="promedio" id="promedio" hidden></p>
+        <div class="testimonios" id="lista-testimonios"></div>
+        <p class="sin-opiniones" id="sin-opiniones">Todavía no hay opiniones publicadas. Si ya viviste la experiencia, sé el primero en dejar la tuya.</p>
+        <form class="form opinar" id="form-opinion" novalidate>
+          <h3>Deja tu opinión</h3>
+          <fieldset class="estrellas-campo">
+            <legend>Tu calificación</legend>
+            <div class="estrellas-elegir">
+              <input type="radio" name="estrellas" id="op-e5" value="5"><label for="op-e5" title="5 estrellas">★</label>
+              <input type="radio" name="estrellas" id="op-e4" value="4"><label for="op-e4" title="4 estrellas">★</label>
+              <input type="radio" name="estrellas" id="op-e3" value="3"><label for="op-e3" title="3 estrellas">★</label>
+              <input type="radio" name="estrellas" id="op-e2" value="2"><label for="op-e2" title="2 estrellas">★</label>
+              <input type="radio" name="estrellas" id="op-e1" value="1"><label for="op-e1" title="1 estrella">★</label>
+            </div>
+          </fieldset>
+          <div class="dos">
+            <label>Tu nombre
+              <input id="op-nombre" type="text" maxlength="60" autocomplete="name" placeholder="Ej. María G.">
+            </label>
+            <label>Ciudad o municipio (opcional)
+              <input id="op-ciudad" type="text" maxlength="60">
+            </label>
+          </div>
+          <label>Tu opinión
+            <textarea id="op-texto" rows="3" maxlength="500"></textarea>
+          </label>
+          <label class="op-web" aria-hidden="true">No llenar
+            <input id="op-web" type="text" tabindex="-1" autocomplete="off">
+          </label>
+          <label class="casilla"><input id="op-acepto" type="checkbox"> Acepto que mi opinión, mi nombre y mi calificación se publiquen en esta página.</label>
+          <button type="submit" class="btn oro ancho" id="op-enviar">Enviar mi opinión</button>
+          <p class="error" id="op-mensaje" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="claro" id="como">
+      <div class="env">
+        <h2>Así se reserva</h2>
+        <ol class="pasos" id="lista-pasos"></ol>
+      </div>
+    </section>
+
+    <section class="claro preguntas-sec" id="preguntas">
+      <div class="env">
+        <h2>Preguntas frecuentes</h2>
+        <div class="preguntas" id="lista-preguntas"></div>
+      </div>
+    </section>
+
+    <section class="cal-sec" id="disponibilidad">
+      <div class="env cal-grid">
+        <div>
+          <h2>Elige el día y la franja</h2>
+          <p>Toca un día y mira qué franjas tiene libres el chef: desayuno, almuerzo o cena.</p>
+          <ul class="leyenda">
+            <li><i class="p libre"></i>Libre todo el día</li>
+            <li><i class="p parcial"></i>Algunas franjas libres</li>
+            <li><i class="p ocupado"></i>Sin franjas libres</li>
+            <li><i class="p cerrado"></i>No disponible</li>
+          </ul>
+          <div class="estado" id="estado" aria-live="polite">
+            <p class="estado-titulo">Ningún día elegido todavía</p>
+            <p class="estado-txt">Toca una fecha en el calendario para ver sus franjas.</p>
+          </div>
+        </div>
+        <div class="cal" id="calendario">
+          <div class="cal-cab">
+            <button type="button" id="mes-ant" aria-label="Mes anterior">‹</button>
+            <h3 id="mes-titulo">&nbsp;</h3>
+            <button type="button" id="mes-sig" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="cal-sem" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
+          <div class="cal-dias" id="cal-dias" role="grid"></div>
+          <p class="muestra" id="cal-nota">Fechas ocupadas y pendientes de ejemplo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="claro" id="reservar">
+      <div class="env res-grid">
+        <div>
+          <h2>Reservar</h2>
+          <p>Completa los datos y el botón abre WhatsApp con el mensaje ya escrito. La reserva queda confirmada cuando el chef responde.</p>
+          <p>¿Eres un hotel? <a href="#hoteles">Pide una cotización aquí</a>.</p>
+          <p class="aviso" id="aviso-wa" hidden>Falta el número de WhatsApp del chef. Mientras tanto, el botón deja elegir a quién enviar el mensaje.</p>
+        </div>
+        <form id="form" class="form" novalidate>
+          <label>Fecha
+            <span class="fecha-fila">
+              <input id="f-fecha" type="text" readonly placeholder="Elige el día en el calendario">
+              <a href="#disponibilidad" class="mini">Cambiar</a>
+            </span>
+          </label>
+          <label>Franja
+            <select id="f-franja"></select>
+          </label>
+          <label>Paquete
+            <select id="f-servicio"></select>
+            <small class="pista" id="f-pista"></small>
+          </label>
+          <label>Menú
+            <select id="f-menu"></select>
+          </label>
+          <label>Invitados
+            <input id="f-invitados" type="number" min="1" max="200" inputmode="numeric" placeholder="Ej. 8">
+          </label>
+          <label>Tu nombre
+            <input id="f-nombre" type="text" autocomplete="name">
+          </label>
+          <div class="dos">
+            <label>Zona
+              <select id="f-zona" required></select>
+            </label>
+            <label id="f-municipio-campo" hidden>Municipio o vereda
+              <input id="f-municipio" type="text" placeholder="Ej. Salento">
+            </label>
+          </div>
+          <div class="ubicacion">
+            <p class="ubic-tit">Ubicación en el mapa (obligatoria)</p>
+            <p class="ubic-por">La pedimos para llegar sin perdernos y por seguridad.</p>
+            <div class="ubic-fila">
+              <button type="button" class="ubic-btn" id="f-ubicar">Usar mi ubicación</button>
+              <span class="ubic-estado" id="f-ubic-estado" aria-live="polite"></span>
+            </div>
+            <label>O pega el enlace de Google Maps del sitio
+              <input id="f-mapa" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+            </label>
+            <small class="pista">En Google Maps, mantén presionado el sitio, toca Compartir y luego Copiar enlace.</small>
+            <label>Dirección o referencia (opcional)
+              <input id="f-direccion" type="text" placeholder="Ej. Casa blanca de dos pisos, portón negro">
+            </label>
+          </div>
+          <label>Alergias, dietas o ideas para el menú
+            <textarea id="f-notas" rows="3"></textarea>
+          </label>
+          <a id="btn-reservar" class="btn oro ancho" href="#" target="_blank" rel="noopener">Reservar por WhatsApp</a>
+          <p class="error" id="error" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <section class="hoteles" id="hoteles">
+      <div class="env">
+        <div class="hot-cab">
+          <div>
+            <h2>Para hoteles</h2>
+            <p id="hot-texto"></p>
+          </div>
+          <figure class="hot-foto"><img id="hot-foto" src="img/fotos/cocina-frente-a-invitados.jpg" alt="El chef cocina frente a la mesa de invitados" loading="lazy"></figure>
+        </div>
+        <div class="insignia" id="hot-insignia"></div>
+        <div class="beneficios" id="lista-beneficios"></div>
+        <div class="hot-form">
+          <div>
+            <h3>Pide una cotización</h3>
+            <p>Cuéntanos qué necesita tu hotel y te enviamos una cotización por WhatsApp. Puedes revisar las <a href="#disponibilidad">fechas libres</a> en el calendario.</p>
+          </div>
+          <form id="form-hotel" class="form" novalidate>
+            <div class="dos">
+              <label>Hotel
+                <input id="h-hotel" type="text" autocomplete="organization">
+              </label>
+              <label>Zona
+                <select id="h-zona" required></select>
+              </label>
+            </div>
+            <label id="h-municipio-campo" hidden>Municipio o vereda
+              <input id="h-municipio" type="text" placeholder="Ej. Montenegro">
+            </label>
+            <div class="ubicacion">
+            <p class="ubic-tit">Ubicación en el mapa (obligatoria)</p>
+            <p class="ubic-por">La pedimos para llegar sin perdernos y por seguridad.</p>
+            <div class="ubic-fila">
+              <button type="button" class="ubic-btn" id="h-ubicar">Usar mi ubicación</button>
+              <span class="ubic-estado" id="h-ubic-estado" aria-live="polite"></span>
+            </div>
+            <label>O pega el enlace de Google Maps del sitio
+              <input id="h-mapa" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+            </label>
+            <small class="pista">En Google Maps, mantén presionado el sitio, toca Compartir y luego Copiar enlace.</small>
+            <label>Dirección del hotel o referencia (opcional)
+              <input id="h-direccion" type="text" placeholder="Ej. Casa blanca de dos pisos, portón negro">
+            </label>
+          </div>
+            <div class="dos">
+              <label>Nombre de contacto
+                <input id="h-contacto" type="text" autocomplete="name">
+              </label>
+              <label>Cargo
+                <input id="h-cargo" type="text" placeholder="Ej. Gerente de alimentos y bebidas">
+              </label>
+            </div>
+            <div class="dos">
+              <label>Tipo de servicio
+                <select id="h-servicio"></select>
+              </label>
+              <label>Franja
+                <select id="h-franja"></select>
+              </label>
+            </div>
+            <div class="dos">
+              <label>Fechas o frecuencia
+                <input id="h-fechas" type="text" placeholder="Ej. viernes y sábados de enero">
+              </label>
+              <label>Huéspedes por servicio
+                <input id="h-huespedes" type="number" min="1" max="500" inputmode="numeric" placeholder="Ej. 12">
+              </label>
+            </div>
+            <label>Algo más que debamos saber
+              <textarea id="h-notas" rows="3"></textarea>
+            </label>
+            <a id="btn-hotel" class="btn oro ancho" href="#" target="_blank" rel="noopener">Pedir cotización por WhatsApp</a>
+            <p class="error" id="error-hotel" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="env pie-grid">
+      <img src="img/logo.png" alt="Logotipo de Organically, chef privado" class="pie-logo">
+      <div>
+        <h3 class="pie-titulo">Contacto y redes</h3>
+        <ul id="contacto"></ul>
+      </div>
+    </div>
+  </footer>
+
+  <a class="wa-flotante" id="wa-flotante" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>WhatsApp</span></a>
+  <a href="#inicio" class="subir" id="subir" aria-label="Volver al inicio y al menú"><span aria-hidden="true">↑</span><small>Inicio</small></a>
+
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+  <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
