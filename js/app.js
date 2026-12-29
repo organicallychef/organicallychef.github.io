@@ -54,9 +54,13 @@
     return d;
   };
   const aTiempo = (k, id) => inicioDe(k, id) - Date.now() >= HORAS_ANTES * 3600 * 1000;
+  /* Franjas que no caben el mismo día por los traslados del chef (datos.js, CALENDARIO.choques).
+     Una reserva ocupada o pendiente en una franja bloquea las que chocan con ella. */
+  const CHOQUES = CALENDARIO.choques || { desayuno: ["almuerzo"], almuerzo: ["desayuno", "cena"], cena: ["almuerzo"] };
   const franjaEstado = (k, id) => {
-    const e = (agenda.get(k) || {})[id];
-    if (e) return e;
+    const dia = agenda.get(k) || {};
+    if (dia[id]) return dia[id];
+    if ((CHOQUES[id] || []).some((otra) => dia[otra])) return "bloqueado";
     return aTiempo(k, id) ? "libre" : "cerrado";
   };
   const libresDe = (k) => FRANJAS.filter((f) => franjaEstado(k, f.id) === "libre");
@@ -201,7 +205,7 @@
     (self.crypto || window.msCrypto).getRandomValues(r);
     return Array.from(r, (x) => a[x % a.length]).join("");
   };
-  const TXT = { libre: "Libre", pendiente: "Pendiente de confirmar", ocupado: "Ocupado", cerrado: `Cerrada (se reserva con ${HORAS_ANTES} h de anticipación)` };
+  const TXT = { libre: "Libre", pendiente: "Pendiente de confirmar", ocupado: "Ocupado", bloqueado: "No disponible (otra reserva ese día)", cerrado: `Cerrada (se reserva con ${HORAS_ANTES} h de anticipación)` };
   const DIA = { libre: "libre", parcial: "algunas franjas libres", ocupado: "sin franjas libres", cerrado: "no disponible" };
 
   const pintar = () => {

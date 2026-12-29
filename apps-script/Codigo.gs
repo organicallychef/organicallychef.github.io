@@ -14,6 +14,8 @@
 const HOJA_ID = "1Z-I0A7qEWaQAusJm6PG0X0buoQqUdhMx-F7iqMJncl0";
 const ZONA = "America/Bogota";
 const FRANJAS = { desayuno: "Desayuno", almuerzo: "Almuerzo", cena: "Cena" };
+// Franjas que no caben el mismo día por los traslados (igual que en la página)
+const CHOQUES = { desayuno: ["almuerzo"], almuerzo: ["desayuno", "cena"], cena: ["almuerzo"] };
 const CAB_AGENDA = ["fecha", "franja", "estado", "codigo", "paquete", "menu", "personas", "actualizado"];
 const CAB_OPINIONES = ["fecha", "nombre", "ciudad", "estrellas", "comentario", "aprobada"];
 
@@ -129,10 +131,14 @@ function responder(d) {
     const filas = h.getDataRange().getValues();
     let filaMia = -1;
     for (let i = 1; i < filas.length; i++) {
-      const mismaFranja = textoFecha_(filas[i][0]) === d.fecha && String(filas[i][1]).trim() === d.franja;
-      if (d.codigo && String(filas[i][3]).trim() === d.codigo) filaMia = i + 1;
-      else if (estado === "ocupado" && mismaFranja && String(filas[i][2]).trim().toLowerCase() === "ocupado")
-        return "No se aceptó: esa franja ya está ocupada por otra reserva.";
+      const mismoDia = textoFecha_(filas[i][0]) === d.fecha;
+      const otra = String(filas[i][1]).trim().toLowerCase(); // vacía = día completo
+      const ocupada = String(filas[i][2]).trim().toLowerCase() === "ocupado";
+      if (d.codigo && String(filas[i][3]).trim() === d.codigo) { filaMia = i + 1; continue; }
+      if (estado !== "ocupado" || !mismoDia || !ocupada) continue;
+      if (!otra || otra === d.franja) return "No se aceptó: esa franja ya está ocupada por otra reserva.";
+      if ((CHOQUES[d.franja] || []).indexOf(otra) >= 0)
+        return "No se aceptó: ese día ya hay " + ({ desayuno: "un desayuno", almuerzo: "un almuerzo", cena: "una cena" }[otra] || otra) + " y no alcanza el tiempo de traslado.";
     }
     const valores = [d.fecha, d.franja, estado, corto_(d.codigo, 12), corto_(d.paquete, 120), corto_(d.menu, 120), corto_(d.personas, 6), ahora_()];
     if (filaMia > 0) h.getRange(filaMia, 1, 1, valores.length).setValues([valores]);

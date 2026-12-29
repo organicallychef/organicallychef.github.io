@@ -177,7 +177,7 @@ const GALERIA = [
 const PREGUNTAS = [
   { p: "¿Cómo reservo?", r: "Elige en el calendario el día y la franja (desayuno, almuerzo o cena), escoge paquete y menú, y toca Reservar por WhatsApp. La reserva queda confirmada cuando el chef te responde." },
   { p: "¿En qué zonas trabaja el chef?", r: "Principalmente en todo el Quindío. También llegamos a Risaralda, Cartago y Alcalá (Valle del Cauca)." },
-  { p: "¿Qué franjas puedo reservar?", r: "Desayuno, almuerzo o cena. Si el chef ya tiene un almuerzo ese día, la cena puede seguir libre: el calendario te muestra cada franja." },
+  { p: "¿Qué franjas puedo reservar?", r: "Desayuno, almuerzo o cena. Por el tiempo de traslado, el mismo día el chef puede atender un desayuno y una cena, pero un almuerzo ocupa el día completo. El calendario te muestra qué queda libre." },
   { p: "¿Puedo elegir el menú?", r: "Sí. Tenemos tres cartas, Parrilla, Degustación y Vegetariano, cada una con tres opciones. También armamos un menú personalizado contigo." },
   { p: "¿Cuánto cuesta?", r: "Depende del paquete, el menú y el número de invitados. Te damos el precio por WhatsApp cuando nos escribes." },
   { p: "¿Por qué piden mi ubicación?", r: "Para llegar sin perdernos y por seguridad. Solo tienes que tocar el botón Usar mi ubicación estando en el sitio donde será el servicio, y permitir el acceso a la ubicación." },
@@ -205,7 +205,7 @@ const PASOS = [
 
 /* ---------------------------------------------------------------------------
    CALENDARIO POR FRANJAS (desayuno, almuerzo y cena)
-   Cada día tiene franjas. Si el chef tiene un almuerzo, la cena del mismo día sigue libre.
+   Cada día tiene franjas. Por los traslados, algunas no caben el mismo día (ver "choques").
    --------------------------------------------------------------------------- */
 const CALENDARIO = {
   // Franjas del día. hora es opcional: si la pones, sale debajo del nombre. Ej. "12:00 a 3:00 p. m."
@@ -229,6 +229,10 @@ const CALENDARIO = {
   // "AAAA-MM-DD" sola ocupa el día entero; "AAAA-MM-DD cena" ocupa solo esa franja.
   ocupadas: [],
   pendientes: [],
+
+  // Franjas que no caben el mismo día por los traslados: si una está reservada (o pendiente),
+  // las de su lista quedan no disponibles. Desayuno y cena sí caben el mismo día; el almuerzo ocupa el día.
+  choques: { desayuno: ["almuerzo"], almuerzo: ["desayuno", "cena"], cena: ["almuerzo"] },
 
   sinServicio: [],     // días de la semana sin servicio: 0 = domingo … 6 = sábado
   anticipacion: 0,     // días completos de anticipación (0 = se usa solo horasAnticipacion)
