@@ -206,6 +206,8 @@ section { padding: clamp(56px, 9vw, 110px) 0; }
 .franja.pendiente span { color: #f3c56b; }
 .franja.ocupado { border-color: var(--ocupado); opacity: .6; cursor: default; }
 .franja.ocupado span { color: #f0a497; }
+.franja.cerrado { border-color: rgba(255, 255, 255, .18); opacity: .5; cursor: default; }
+.franja.cerrado span { color: rgba(255, 255, 255, .6); }
 .franja[aria-pressed="true"] { background: var(--libre); border-color: var(--libre); }
 .franja[aria-pressed="true"] span { color: #fff; }
 .estado.ocupado { border-color: var(--ocupado); }

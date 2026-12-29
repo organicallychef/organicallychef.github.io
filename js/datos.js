@@ -182,8 +182,8 @@ const PREGUNTAS = [
   { p: "¿Cuánto cuesta?", r: "Depende del paquete, el menú y el número de invitados. Te damos el precio por WhatsApp cuando nos escribes." },
   { p: "¿Por qué piden mi ubicación?", r: "Para llegar sin perdernos y por seguridad. Puedes compartirla con el botón Usar mi ubicación o pegar el enlace de Google Maps del sitio." },
   { p: "¿Trabajan con hoteles?", r: "Sí. Los hoteles piden una cotización desde la sección Para hoteles, con la opción de cena de chef privado y muestra de café de la región." },
+  { p: "¿Con cuánta anticipación debo reservar?", r: "Con al menos 24 horas antes de la franja que elijas: desayuno, almuerzo o cena. Pasado ese tiempo, la franja aparece cerrada en el calendario." },
   // Por confirmar con Jorge (no se muestran mientras estén vacías):
-  { p: "¿Con cuánta anticipación debo reservar?", r: "" },
   { p: "¿El chef lleva la vajilla y los utensilios?", r: "" },
   { p: "¿Cuánto dura el servicio?", r: "" },
   { p: "¿Para cuántas personas como máximo?", r: "" },
@@ -209,10 +209,11 @@ const PASOS = [
    --------------------------------------------------------------------------- */
 const CALENDARIO = {
   // Franjas del día. hora es opcional: si la pones, sale debajo del nombre. Ej. "12:00 a 3:00 p. m."
+  // inicio: hora en que empieza la franja (formato 24 h). Desde ahí se cuentan las horas de anticipación.
   franjas: [
-    { id: "desayuno", nombre: "Desayuno", hora: "" },
-    { id: "almuerzo", nombre: "Almuerzo", hora: "" },
-    { id: "cena", nombre: "Cena", hora: "" }
+    { id: "desayuno", nombre: "Desayuno", hora: "", inicio: "8:00" },
+    { id: "almuerzo", nombre: "Almuerzo", hora: "", inicio: "12:00" },
+    { id: "cena", nombre: "Cena", hora: "", inicio: "19:00" }
   ],
 
   // HOJA DE JORGE: enlace CSV de la hoja de Google publicada (ver README, "Para Jorge").
@@ -235,6 +236,7 @@ const CALENDARIO = {
   pendientes: ["2027-01-08 cena", "2027-01-15 almuerzo"],
 
   sinServicio: [],     // días de la semana sin servicio: 0 = domingo … 6 = sábado
-  anticipacion: 2,     // reservar con al menos 2 días de anticipación
+  anticipacion: 0,     // días completos de anticipación (0 = se usa solo horasAnticipacion)
+  horasAnticipacion: 24, // cada franja se reserva al menos 24 horas antes de su hora de inicio
   mesesAdelante: 6     // hasta cuántos meses hacia adelante se puede mirar
 };

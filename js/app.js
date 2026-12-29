@@ -43,12 +43,29 @@
     return m;
   };
   let agenda = agendaLocal();
-  const franjaEstado = (k, id) => (agenda.get(k) || {})[id] || "libre";
+  /* Anticipación mínima por franja: se cuenta desde la hora de inicio de cada franja.
+     Pasado ese límite la franja queda "cerrada" (ya no se puede reservar). */
+  const HORAS_ANTES = CALENDARIO.horasAnticipacion ?? 24;
+  const INICIO_POR_DEFECTO = { desayuno: 8, almuerzo: 12, cena: 19 };
+  const inicioDe = (k, id) => {
+    const fr = FRANJAS.find((f) => f.id === id) || {};
+    const [h, m] = String(fr.inicio ?? INICIO_POR_DEFECTO[id] ?? 0).split(":").map(Number);
+    const d = deIso(k); d.setHours(h || 0, m || 0, 0, 0);
+    return d;
+  };
+  const aTiempo = (k, id) => inicioDe(k, id) - Date.now() >= HORAS_ANTES * 3600 * 1000;
+  const franjaEstado = (k, id) => {
+    const e = (agenda.get(k) || {})[id];
+    if (e) return e;
+    return aTiempo(k, id) ? "libre" : "cerrado";
+  };
   const libresDe = (k) => FRANJAS.filter((f) => franjaEstado(k, f.id) === "libre");
 
   const estadoDe = (d) => {
     if (d < primero || sinServicio.has(d.getDay())) return "cerrado";
-    const n = libresDe(iso(d)).length;
+    const k = iso(d);
+    if (FRANJAS.every((f) => !aTiempo(k, f.id))) return "cerrado";
+    const n = libresDe(k).length;
     return n === FRANJAS.length ? "libre" : n === 0 ? "ocupado" : "parcial";
   };
 
@@ -184,7 +201,7 @@
     (self.crypto || window.msCrypto).getRandomValues(r);
     return Array.from(r, (x) => a[x % a.length]).join("");
   };
-  const TXT = { libre: "Libre", pendiente: "Pendiente de confirmar", ocupado: "Ocupado" };
+  const TXT = { libre: "Libre", pendiente: "Pendiente de confirmar", ocupado: "Ocupado", cerrado: `Cerrada (se reserva con ${HORAS_ANTES} h de anticipación)` };
   const DIA = { libre: "libre", parcial: "algunas franjas libres", ocupado: "sin franjas libres", cerrado: "no disponible" };
 
   const pintar = () => {
@@ -374,7 +391,9 @@
   $("btn-reservar").addEventListener("click", (e) => {
     if (!elegida || !franja || franjaEstado(elegida, franja) !== "libre") {
       e.preventDefault();
-      $("error").textContent = "Elige primero un día y una franja libre en el calendario.";
+      $("error").textContent = elegida && franja && franjaEstado(elegida, franja) === "cerrado"
+        ? `Esa franja ya no se puede reservar: se reserva con al menos ${HORAS_ANTES} horas de anticipación. Elige otra.`
+        : "Elige primero un día y una franja libre en el calendario.";
       $("disponibilidad").scrollIntoView();
       return;
     }
