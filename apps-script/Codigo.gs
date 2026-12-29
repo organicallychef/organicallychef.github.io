@@ -16,7 +16,9 @@ const ZONA = "America/Bogota";
 const FRANJAS = { desayuno: "Desayuno", almuerzo: "Almuerzo", cena: "Cena" };
 // Franjas que no caben el mismo día por los traslados (igual que en la página)
 const CHOQUES = { desayuno: ["almuerzo"], almuerzo: ["desayuno", "cena"], cena: ["almuerzo"] };
-const CAB_AGENDA = ["fecha", "franja", "estado", "codigo", "paquete", "menu", "personas", "actualizado"];
+const CAB_AGENDA = ["fecha", "franja", "estado", "codigo", "paquete", "menu", "personas", "actualizado", "cliente", "whatsapp"];
+const MARCA = "Organically · Chef privado";
+const WEB = "organicallychef.github.io";
 const CAB_OPINIONES = ["fecha", "nombre", "ciudad", "estrellas", "comentario", "aprobada"];
 
 /* ---------- Ayudas ---------- */
@@ -28,6 +30,8 @@ function hoja_(nombre, cabecera) {
     h.appendRow(cabecera);
     h.setFrozenRows(1);
     h.getRange("A:A").setNumberFormat("@"); // la fecha se guarda como texto AAAA-MM-DD
+  } else if (h.getLastColumn() < cabecera.length) {
+    h.getRange(1, 1, 1, cabecera.length).setValues([cabecera]); // agrega columnas nuevas a la cabecera
   }
   return h;
 }
@@ -46,6 +50,26 @@ function csv_(s) {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 function corto_(s, n) { return String(s == null ? "" : s).trim().slice(0, n); }
+const DIAS_ = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MESES_ = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function fechaLarga_(fecha) {
+  const [y, m, dia] = fecha.split("-").map(Number), f = new Date(y, m - 1, dia);
+  return `${DIAS_[f.getDay()]} ${dia} de ${MESES_[m - 1]} de ${y}`;
+}
+function celular_(v) { const d = String(v || "").replace(/\D/g, ""); return d.length >= 11 && d.length <= 15 ? d : ""; }
+
+/* Mensaje para el cliente, listo para enviar por WhatsApp */
+function mensajeCliente_(d, estado) {
+  const quien = d.nombre ? `Hola ${d.nombre}` : "Hola";
+  const cuando = `${fechaLarga_(d.fecha)} · ${FRANJAS[d.franja]}`;
+  if (estado === "ocupado") {
+    return `${quien}, ¡tu reserva con ${MARCA} está confirmada! ✅\n\n📅 ${cuando}\n` +
+      (d.paquete ? `🍽️ ${d.paquete}\n` : "") + (d.personas ? `👥 ${d.personas} invitados\n` : "") +
+      `Código: ${d.codigo}\n\nPronto te escribo para afinar el menú y los detalles. ¡Gracias por elegirnos!\nJorge Jaramillo, chef`;
+  }
+  return `${quien}, gracias por escribirnos. 🙏\n\nLamentablemente no podemos atender tu reserva del ${cuando} (código ${d.codigo}).\n\n` +
+    `Si quieres, mira otras fechas libres en ${WEB} o respóndeme por aquí y buscamos otra opción.\nJorge Jaramillo, chef`;
+}
 
 /* ---------- Entrada por enlace (GET) ---------- */
 function doGet(e) {
@@ -75,12 +99,10 @@ function paginaReserva_(p) {
   if (!fecha || !franja) return HtmlService.createHtmlOutput("<p style='font-family:sans-serif'>Este enlace de reserva no es válido.</p>");
   const d = {
     fecha: fecha, franja: franja, codigo: corto_(p.codigo, 12),
-    paquete: corto_(p.paquete, 120), menu: corto_(p.menu, 120), personas: corto_(p.personas, 6)
+    paquete: corto_(p.paquete, 120), menu: corto_(p.menu, 120), personas: corto_(p.personas, 6),
+    nombre: corto_(p.nombre, 60), cel: celular_(p.cel)
   };
-  const [y, m, dia] = fecha.split("-").map(Number), f = new Date(y, m - 1, dia);
-  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  const fechaLarga = `${DIAS[f.getDay()]} ${dia} de ${MESES[m - 1]} de ${y}`;
+  const fechaLarga = fechaLarga_(fecha);
   const html = `<!DOCTYPE html><html lang="es"><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body{font-family:system-ui,sans-serif;background:#13261d;color:#f4efe2;margin:0;padding:24px;}
@@ -90,6 +112,7 @@ function paginaReserva_(p) {
   button{width:100%;padding:14px;font-size:16px;border:0;border-radius:8px;margin-top:8px;cursor:pointer}
   .si{background:#3f9b6e;color:#fff} .no{background:#a8473a;color:#fff}
   #msg{margin-top:14px;font-weight:600}
+  .avisar{display:block;text-align:center;background:#25d366;color:#0b2416;font-weight:700;text-decoration:none;padding:14px;border-radius:8px;margin-top:10px}
 </style></head><body><div class="caja">
 <h1>Reserva ${esc_(d.codigo)}</h1>
 <p><b>Fecha:</b> ${esc_(fechaLarga)}</p>
@@ -97,17 +120,24 @@ function paginaReserva_(p) {
 ${d.paquete ? `<p><b>Paquete:</b> ${esc_(d.paquete)}</p>` : ""}
 ${d.menu ? `<p><b>Menú:</b> ${esc_(d.menu)}</p>` : ""}
 ${d.personas ? `<p><b>Invitados:</b> ${esc_(d.personas)}</p>` : ""}
+${d.nombre ? `<p><b>Cliente:</b> ${esc_(d.nombre)}</p>` : ""}
+${d.cel ? `<p><b>WhatsApp:</b> +${esc_(d.cel)}</p>` : ""}
 <input id="clave" type="password" placeholder="Tu clave" autocomplete="current-password">
 <button class="si" onclick="enviar('aceptar')">Aceptar reserva</button>
 <button class="no" onclick="enviar('rechazar')">Rechazar</button>
-<p id="msg"></p></div>
+<p id="msg"></p>
+<a id="avisar" class="avisar" target="_blank" rel="noopener" hidden>Avisar al cliente por WhatsApp</a></div>
 <script>
   const datos = ${JSON.stringify(d).replace(/</g, "\\u003c")};
   function enviar(decision) {
     const msg = document.getElementById('msg');
     msg.textContent = 'Guardando…';
     google.script.run
-      .withSuccessHandler(function (r) { msg.textContent = r; })
+      .withSuccessHandler(function (r) {
+        msg.textContent = r.texto;
+        const a = document.getElementById('avisar');
+        if (r.aviso) { a.href = r.aviso; a.hidden = false; } else { a.hidden = true; }
+      })
       .withFailureHandler(function (e) { msg.textContent = 'Error: ' + e.message; })
       .responder(Object.assign({}, datos, { decision: decision, clave: document.getElementById('clave').value }));
   }
@@ -118,11 +148,13 @@ ${d.personas ? `<p><b>Invitados:</b> ${esc_(d.personas)}</p>` : ""}
 /* Lo llama la página de arriba cuando Jorge toca Aceptar o Rechazar */
 function responder(d) {
   const clave = PropertiesService.getScriptProperties().getProperty("CLAVE");
-  if (!clave) return "Falta configurar la clave (propiedad CLAVE del proyecto).";
-  if (!d || String(d.clave) !== clave) { Utilities.sleep(1500); return "Clave incorrecta."; }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha) || !FRANJAS[d.franja]) return "Datos de la reserva no válidos.";
+  const no = (texto) => ({ texto: texto, aviso: "" });
+  if (!clave) return no("Falta configurar la clave (propiedad CLAVE del proyecto).");
+  if (!d || String(d.clave) !== clave) { Utilities.sleep(1500); return no("Clave incorrecta."); }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha) || !FRANJAS[d.franja]) return no("Datos de la reserva no válidos.");
   const estado = d.decision === "aceptar" ? "ocupado" : d.decision === "rechazar" ? "rechazado" : "";
-  if (!estado) return "Acción no válida.";
+  if (!estado) return no("Acción no válida.");
+  d.nombre = corto_(d.nombre, 60); d.cel = celular_(d.cel); d.codigo = corto_(d.codigo, 12);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -136,19 +168,22 @@ function responder(d) {
       const ocupada = String(filas[i][2]).trim().toLowerCase() === "ocupado";
       if (d.codigo && String(filas[i][3]).trim() === d.codigo) { filaMia = i + 1; continue; }
       if (estado !== "ocupado" || !mismoDia || !ocupada) continue;
-      if (!otra || otra === d.franja) return "No se aceptó: esa franja ya está ocupada por otra reserva.";
+      if (!otra || otra === d.franja) return no("No se aceptó: esa franja ya está ocupada por otra reserva.");
       if ((CHOQUES[d.franja] || []).indexOf(otra) >= 0)
-        return "No se aceptó: ese día ya hay " + ({ desayuno: "un desayuno", almuerzo: "un almuerzo", cena: "una cena" }[otra] || otra) + " y no alcanza el tiempo de traslado.";
+        return no("No se aceptó: ese día ya hay " + ({ desayuno: "un desayuno", almuerzo: "un almuerzo", cena: "una cena" }[otra] || otra) + " y no alcanza el tiempo de traslado.");
     }
-    const valores = [d.fecha, d.franja, estado, corto_(d.codigo, 12), corto_(d.paquete, 120), corto_(d.menu, 120), corto_(d.personas, 6), ahora_()];
+    const valores = [d.fecha, d.franja, estado, d.codigo, corto_(d.paquete, 120), corto_(d.menu, 120), corto_(d.personas, 6), ahora_(), d.nombre, d.cel ? "+" + d.cel : ""];
     if (filaMia > 0) h.getRange(filaMia, 1, 1, valores.length).setValues([valores]);
     else h.appendRow(valores);
   } finally {
     lock.releaseLock();
   }
-  return estado === "ocupado"
-    ? "Reserva aceptada. La franja ya sale ocupada en la página. Confírmale al cliente por WhatsApp."
-    : "Reserva rechazada. La franja sigue libre en la página.";
+  const aviso = d.cel ? "https://wa.me/" + d.cel + "?text=" + encodeURIComponent(mensajeCliente_(d, estado)) : "";
+  const fin = aviso ? " Toca el botón verde para avisarle al cliente." : " Este enlace no trae el WhatsApp del cliente: avísale desde su chat.";
+  return {
+    texto: (estado === "ocupado" ? "Reserva aceptada. La franja ya sale ocupada en la página." : "Reserva rechazada. La franja sigue libre en la página.") + fin,
+    aviso: aviso
+  };
 }
 
 /* 3. Opiniones: la página las envía aquí y Jorge escribe "sí" en la columna aprobada */

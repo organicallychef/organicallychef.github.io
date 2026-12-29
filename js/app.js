@@ -328,12 +328,18 @@
   };
 
   /* ---------- Reserva por WhatsApp ---------- */
+  /* WhatsApp del cliente en formato internacional (solo dígitos). Un celular colombiano de 10 dígitos recibe el 57. */
+  const celularCliente = () => {
+    let d = $("f-celular").value.replace(/\D/g, "");
+    if (d.length === 10 && d.startsWith("3")) d = "57" + d;
+    return d.length >= 11 && d.length <= 15 ? d : "";
+  };
   /* Enlace para el chef: abre su página de Apps Script, donde acepta o rechaza con su clave. */
   const enlaceChef = () => {
     const url = String(CALENDARIO.enlaceAceptar || "").trim();
     if (!url || !elegida || !franja) return "";
     const s = SERVICIOS.find((x) => x.id === $("f-servicio").value);
-    const q = new URLSearchParams({ fecha: elegida, franja, codigo, paquete: s ? s.nombre : "", menu: nombreMenu($("f-menu").value), personas: $("f-invitados").value || "" });
+    const q = new URLSearchParams({ fecha: elegida, franja, codigo, paquete: s ? s.nombre : "", menu: nombreMenu($("f-menu").value), personas: $("f-invitados").value || "", nombre: $("f-nombre").value.trim().slice(0, 60), cel: celularCliente() });
     return `${url}${url.includes("?") ? "&" : "?"}${q}`;
   };
   const mensaje = () => {
@@ -348,6 +354,7 @@
       $("f-invitados").value && `Invitados: ${$("f-invitados").value}`,
       ...lineasLugar("f"),
       $("f-nombre").value.trim() && `Nombre: ${$("f-nombre").value.trim()}`,
+      celularCliente() && `WhatsApp: +${celularCliente()}`,
       $("f-notas").value.trim() && `Notas: ${$("f-notas").value.trim()}`,
       codigo && franja && `Código de reserva: ${codigo}`,
       chef && `\nPara el chef, aceptar o rechazar: ${chef}`
@@ -374,6 +381,12 @@
       e.preventDefault();
       $("error").textContent = "Cuéntanos cuántos invitados serán.";
       $("f-invitados").focus();
+      return;
+    }
+    if (!$("f-nombre").value.trim() || !celularCliente()) {
+      e.preventDefault();
+      $("error").textContent = !$("f-nombre").value.trim() ? "Escribe tu nombre." : "Escribe tu número de WhatsApp (10 dígitos, ej. 300 123 4567) para avisarte cuando el chef confirme.";
+      $(!$("f-nombre").value.trim() ? "f-nombre" : "f-celular").focus();
       return;
     }
     if (!$("f-zona").value) {
