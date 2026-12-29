@@ -218,22 +218,17 @@ const CALENDARIO = {
 
   // HOJA DE JORGE: enlace CSV de la hoja de Google publicada (ver README, "Para Jorge").
   // Se ve así: "https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv"
-  hojaCSV: "",
+  hojaCSV: "https://script.google.com/macros/s/AKfycbx0Uq7RxYDcEmYmOQ9yUnMPLXbnxC0OJ9b-BADRQLW_FMQcvVDU4iC4D74a1FlHjVSg/exec?accion=agenda",
 
   // ENLACE DE ACEPTAR: dirección de la app web de Apps Script de Jorge (ver README, "Para Jorge").
   // Va dentro del mensaje de WhatsApp para que Jorge acepte o rechace con un toque y su clave.
   // Se ve así: "https://script.google.com/macros/s/AKfy.../exec"
-  enlaceAceptar: "",
+  enlaceAceptar: "https://script.google.com/macros/s/AKfycbx0Uq7RxYDcEmYmOQ9yUnMPLXbnxC0OJ9b-BADRQLW_FMQcvVDU4iC4D74a1FlHjVSg/exec",
 
-  // Respaldo local (o la forma manual si no se usa la hoja). Fechas de ejemplo.
+  // Respaldo local: solo se usa si la hoja de Jorge no responde. Las reservas se manejan en la hoja.
   // "AAAA-MM-DD" sola ocupa el día entero; "AAAA-MM-DD cena" ocupa solo esa franja.
-  ocupadas: [
-    "2026-12-24", "2026-12-25 cena", "2026-12-31",
-    "2027-01-01", "2027-01-09 cena", "2027-01-16", "2027-01-23 almuerzo", "2027-01-30 cena",
-    "2027-02-13", "2027-02-14 cena"
-  ],
-  // Reservas que llegaron y el chef aún no confirma.
-  pendientes: ["2027-01-08 cena", "2027-01-15 almuerzo"],
+  ocupadas: [],
+  pendientes: [],
 
   sinServicio: [],     // días de la semana sin servicio: 0 = domingo … 6 = sábado
   anticipacion: 0,     // días completos de anticipación (0 = se usa solo horasAnticipacion)
