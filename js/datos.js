@@ -180,7 +180,7 @@ const PREGUNTAS = [
   { p: "¿Qué franjas puedo reservar?", r: "Desayuno, almuerzo o cena. Si el chef ya tiene un almuerzo ese día, la cena puede seguir libre: el calendario te muestra cada franja." },
   { p: "¿Puedo elegir el menú?", r: "Sí. Tenemos tres cartas, Parrilla, Degustación y Vegetariano, cada una con tres opciones. También armamos un menú personalizado contigo." },
   { p: "¿Cuánto cuesta?", r: "Depende del paquete, el menú y el número de invitados. Te damos el precio por WhatsApp cuando nos escribes." },
-  { p: "¿Por qué piden mi ubicación?", r: "Para llegar sin perdernos y por seguridad. Puedes compartirla con el botón Usar mi ubicación o pegar el enlace de Google Maps del sitio." },
+  { p: "¿Por qué piden mi ubicación?", r: "Para llegar sin perdernos y por seguridad. Solo tienes que tocar el botón Usar mi ubicación estando en el sitio donde será el servicio, y permitir el acceso a la ubicación." },
   { p: "¿Trabajan con hoteles?", r: "Sí. Los hoteles piden una cotización desde la sección Para hoteles, con la opción de cena de chef privado y muestra de café de la región." },
   { p: "¿Con cuánta anticipación debo reservar?", r: "Con al menos 24 horas antes de la franja que elijas: desayuno, almuerzo o cena. Pasado ese tiempo, la franja aparece cerrada en el calendario." },
   // Por confirmar con Jorge (no se muestran mientras estén vacías):

@@ -284,56 +284,26 @@
 
   /* ---------- Ubicación del cliente (sin clave de Google: enlace normal de Google Maps) ----------
      "Usar mi ubicación" pide permiso al navegador y guarda las coordenadas.
-     Si no hay coordenadas, se usa la dirección escrita para armar la búsqueda en Google Maps. */
+     Es la única forma de dar la ubicación: no se aceptan enlaces pegados. */
   const ubic = { f: null, h: null };
   // Recuadro aproximado de la zona (Quindío, Risaralda, Cartago y Alcalá). Solo sirve para avisar, nunca bloquea.
   const ZONA_CAJA = CALENDARIO.zonaCaja || { latMin: 4.0, latMax: 5.5, lngMin: -76.4, lngMax: -75.35 };
   const enZona = (c) => c.lat >= ZONA_CAJA.latMin && c.lat <= ZONA_CAJA.latMax && c.lng >= ZONA_CAJA.lngMin && c.lng <= ZONA_CAJA.lngMax;
-  /* Enlace de Google Maps pegado por el cliente: solo enlaces de Google Maps o coordenadas */
-  const leerEnlaceMapa = (t) => {
-    t = String(t || "").trim();
-    if (!t) return null;
-    const c = t.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
-    if (c) return { url: `https://www.google.com/maps/search/?api=1&query=${+c[1]},${+c[2]}`, lat: +c[1], lng: +c[2] };
-    let u;
-    try { u = new URL(t); } catch (e) { return null; }
-    const host = u.hostname.toLowerCase(), ruta = u.pathname;
-    const valido = u.protocol === "https:" && (
-      host === "maps.app.goo.gl" ||
-      (host === "goo.gl" && ruta.startsWith("/maps")) ||
-      host === "maps.google.com" || host.startsWith("maps.google.") ||
-      (/^(www\.)?google\.[a-z.]+$/.test(host) && ruta.startsWith("/maps")));
-    if (!valido) return null;
-    const m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
-    return { url: u.href, lat: m ? +m[1] : null, lng: m ? +m[2] : null };
-  };
-  /* La ubicación de la reserva: la del botón o el enlace pegado */
+  /* La ubicación de la reserva: solo la del botón "Usar mi ubicación" */
   const mapa = (pre) => {
     const c = ubic[pre];
-    if (c) return `https://www.google.com/maps/search/?api=1&query=${c.lat.toFixed(6)},${c.lng.toFixed(6)}`;
-    const l = leerEnlaceMapa($(`${pre}-mapa`).value);
-    return l ? l.url : "";
+    return c ? `https://www.google.com/maps/search/?api=1&query=${c.lat.toFixed(6)},${c.lng.toFixed(6)}` : "";
   };
   const lineasLugar = (pre) => {
     const z = $(`${pre}-zona`).value, mun = $(`${pre}-municipio`).value.trim(), dir = $(`${pre}-direccion`).value.trim(), m = mapa(pre);
     return [z && `Zona: ${z}`, mun && `Municipio o vereda: ${mun}`, m && `Ubicación en el mapa: ${m}`, dir && `Dirección o referencia: ${dir}`];
-  };
-  /* Revisa el enlace pegado mientras se escribe y avisa si no sirve o si queda lejos de la zona */
-  const revisarEnlace = (pre) => {
-    const campo = $(`${pre}-mapa`), estado = $(`${pre}-ubic-estado`), t = campo.value.trim();
-    if (ubic[pre]) return;
-    if (!t) { estado.textContent = ""; return; }
-    const l = leerEnlaceMapa(t);
-    if (!l) { estado.textContent = "Ese enlace no es de Google Maps. Pega el que copias con Compartir en Google Maps."; return; }
-    estado.textContent = "Enlace de Google Maps listo.";
-    if (l.lat != null && !enZona(l)) estado.insertAdjacentHTML("beforeend", `<span class="ubic-aviso">Parece que el sitio está fuera de nuestra zona (${esc(MARCA.zona || "")}). Puedes enviar la solicitud igual y el chef te confirma.</span>`);
   };
   const faltaUbicacion = (pre) => !mapa(pre);
 
   const prepararUbicador = (pre, alCambiar) => {
     const estado = $(`${pre}-ubic-estado`), btn = $(`${pre}-ubicar`);
     btn.addEventListener("click", () => {
-      if (!navigator.geolocation) { estado.textContent = "Este navegador no comparte la ubicación. Pega abajo el enlace de Google Maps del sitio."; return; }
+      if (!navigator.geolocation) { estado.textContent = "Este navegador no comparte la ubicación. Ábrela desde el navegador del celular (Chrome o Safari) e inténtalo de nuevo."; return; }
       estado.textContent = "Buscando tu ubicación…";
       btn.disabled = true;
       navigator.geolocation.getCurrentPosition((pos) => {
@@ -344,14 +314,13 @@
         alCambiar();
       }, () => {
         btn.disabled = false;
-        estado.textContent = "Tu celular o el navegador no dejaron compartir la ubicación. Pega abajo el enlace de Google Maps del sitio.";
+        estado.textContent = "No pudimos tomar tu ubicación. Revisa que el GPS esté encendido y que el navegador tenga permiso de ubicación para esta página, y toca el botón otra vez.";
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     });
     estado.addEventListener("click", (e) => {
       if (!e.target.closest(".ubic-quitar")) return;
-      ubic[pre] = null; estado.textContent = ""; revisarEnlace(pre); alCambiar();
+      ubic[pre] = null; estado.textContent = ""; alCambiar();
     });
-    $(`${pre}-mapa`).addEventListener("input", () => revisarEnlace(pre));
   };
 
   /* ---------- Reserva por WhatsApp ---------- */
@@ -411,7 +380,7 @@
     }
     if (faltaUbicacion("f")) {
       e.preventDefault();
-      $("error").textContent = "Falta la ubicación: toca Usar mi ubicación o pega el enlace de Google Maps del sitio.";
+      $("error").textContent = "Falta la ubicación: toca Usar mi ubicación estando en el sitio del servicio.";
       $("f-ubicar").focus();
       return;
     }
@@ -444,7 +413,7 @@
     if (falta) {
       e.preventDefault();
       $("error-hotel").textContent = falta === "h-zona" ? "Elige la zona del hotel: Quindío, Risaralda, Cartago o Alcalá."
-        : falta === "h-ubicar" ? "Falta la ubicación del hotel: toca Usar mi ubicación o pega el enlace de Google Maps."
+        : falta === "h-ubicar" ? "Falta la ubicación del hotel: toca Usar mi ubicación estando en el hotel."
         : "Escribe el nombre del hotel y de la persona de contacto.";
       $(falta).focus();
       return;
