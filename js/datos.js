@@ -19,7 +19,7 @@ const MARCA = {
   // ...y las opciones del campo "Zona" del formulario de reserva (la principal primero).
   zonas: ["Quindío", "Risaralda", "Cartago (Valle del Cauca)", "Alcalá (Valle del Cauca)"],
   // CORREO Y REDES: se llenan cuando estén creados. Vacío = sale "por definir" en el pie.
-  correo: "",      // Ejemplo: "reservas@tudominio.com"
+  correo: "organicallychefprivado@gmail.com",
   instagram: "",   // Usuario sin @. Ejemplo: "organically.chef"
   facebook: "",    // Nombre de la página (lo que va después de facebook.com/). Ejemplo: "organicallychef"
   tiktok: ""       // Opcional. Usuario sin @. Vacío = no se muestra
