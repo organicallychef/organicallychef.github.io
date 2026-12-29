@@ -167,7 +167,8 @@
   contacto.push(`<li>WhatsApp: ${MARCA.whatsapp ? enlace(`https://wa.me/${MARCA.whatsapp}`, `+${MARCA.whatsapp}`) : "por definir"}</li>`);
   contacto.push(`<li>Correo: ${MARCA.correo ? `<a href="mailto:${esc(MARCA.correo)}">${esc(MARCA.correo)}</a>` : "por definir"}</li>`);
   contacto.push(`<li>Instagram: ${limpio(MARCA.instagram) ? enlace(`https://www.instagram.com/${limpio(MARCA.instagram)}`, `@${limpio(MARCA.instagram)}`) : "por definir"}</li>`);
-  contacto.push(`<li>Facebook: ${limpio(MARCA.facebook) ? enlace(`https://www.facebook.com/${limpio(MARCA.facebook)}`, limpio(MARCA.facebook)) : "por definir"}</li>`);
+  const fb = limpio(MARCA.facebook);
+  contacto.push(`<li>Facebook: ${fb ? enlace(/^https:\/\//.test(fb) ? fb : `https://www.facebook.com/${fb}`, /^https:\/\//.test(fb) ? (MARCA.facebookTexto || MARCA.nombre) : fb) : "por definir"}</li>`);
   if (limpio(MARCA.tiktok)) contacto.push(`<li>TikTok: ${enlace(`https://www.tiktok.com/@${limpio(MARCA.tiktok)}`, `@${limpio(MARCA.tiktok)}`)}</li>`);
   contacto.push(MARCA.zonaPrincipal
     ? `<li>Zona principal: <b>${esc(MARCA.zonaPrincipal)}</b></li>${MARCA.zonasSecundarias ? `<li>También llegamos a ${esc(MARCA.zonasSecundarias)}</li>` : ""}`

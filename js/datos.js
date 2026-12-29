@@ -21,7 +21,9 @@ const MARCA = {
   // CORREO Y REDES: se llenan cuando estén creados. Vacío = sale "por definir" en el pie.
   correo: "organicallychefprivado@gmail.com",
   instagram: "",   // Usuario sin @. Ejemplo: "organically.chef"
-  facebook: "",    // Nombre de la página (lo que va después de facebook.com/). Ejemplo: "organicallychef"
+  // Facebook: el nombre de usuario de la página o su enlace completo (https://...).
+  facebook: "https://www.facebook.com/profile.php?id=61598055997496",
+  facebookTexto: "Organically Chef Privado",
   tiktok: ""       // Opcional. Usuario sin @. Vacío = no se muestra
 };
 
