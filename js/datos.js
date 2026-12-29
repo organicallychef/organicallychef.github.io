@@ -10,7 +10,7 @@ const MARCA = {
   subtitulo: "Chef privado",
   // WhatsApp que recibe las reservas: solo dígitos, con el 57 adelante. Ejemplo: "573001234567"
   // Mientras esté vacío, el botón abre WhatsApp para que la persona elija a quién enviar.
-  whatsapp: "573187319495",
+  whatsapp: "573136586057",
   // Zona de servicio: el texto que sale en la portada y el pie...
   // zonaPrincipal es donde más trabaja el chef; zonasSecundarias salen como "También llegamos a".
   zonaPrincipal: "Quindío",
