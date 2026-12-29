@@ -1,6 +1,7 @@
 /* ==========================================================================
    Organically · Chef privado — agenda y opiniones de Jorge
-   Va pegado en Extensiones > Apps Script de la hoja de Google de Jorge.
+   Proyecto de Apps Script de la cuenta organicallychefprivado@gmail.com,
+   conectado a la hoja "Agenda Organically" por HOJA_ID.
    La página lo usa para tres cosas:
      1. ?accion=agenda      -> fechas ocupadas y pendientes (fecha, franja, estado)
      2. ?fecha=...&franja=... -> página donde Jorge acepta o rechaza una reserva con su clave
@@ -9,6 +10,8 @@
    de la secuencia de comandos, con el nombre CLAVE. No se escribe aquí.
    ========================================================================== */
 
+// Hoja "Agenda Organically" de la cuenta organicallychefprivado@gmail.com
+const HOJA_ID = "1Z-I0A7qEWaQAusJm6PG0X0buoQqUdhMx-F7iqMJncl0";
 const ZONA = "America/Bogota";
 const FRANJAS = { desayuno: "Desayuno", almuerzo: "Almuerzo", cena: "Cena" };
 const CAB_AGENDA = ["fecha", "franja", "estado", "codigo", "paquete", "menu", "personas", "actualizado"];
@@ -16,7 +19,7 @@ const CAB_OPINIONES = ["fecha", "nombre", "ciudad", "estrellas", "comentario", "
 
 /* ---------- Ayudas ---------- */
 function hoja_(nombre, cabecera) {
-  const libro = SpreadsheetApp.getActive();
+  const libro = SpreadsheetApp.openById(HOJA_ID);
   let h = libro.getSheetByName(nombre);
   if (!h) {
     h = libro.insertSheet(nombre);
